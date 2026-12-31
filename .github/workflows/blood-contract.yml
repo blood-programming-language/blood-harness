@@ -32,3 +32,12 @@ jobs:
           python3 harness.py verify "$RUNNER_TEMP/trace-a.json"
           python3 harness.py replay "$RUNNER_TEMP/trace-a.json"
           cmp "$RUNNER_TEMP/trace-a.json" "$RUNNER_TEMP/trace-b.json"
+      - name: Checkout reviewed trace gate
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: blood-programming-language/blood-verify-ci
+          ref: bce922a0c176360b52f8459fa9ca9a33a6c01cd1
+          path: _trace-gate
+          persist-credentials: false
+      - name: Gate behavioral parity and recorded permissions
+        run: python3 _trace-gate/trace_gate.py "$RUNNER_TEMP/trace-a.json" "$RUNNER_TEMP/trace-b.json" --allow read
