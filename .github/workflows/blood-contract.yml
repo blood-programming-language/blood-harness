@@ -1,0 +1,43 @@
+name: Blood compiler contract
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  blood-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install compiler prerequisites
+        run: sudo apt-get update && sudo apt-get install -y clang lld
+      - uses: blood-programming-language/setup-blood@3e031b10da92bcf9d7aef2f4d059f3cc90c597e9
+      - name: Verify pinned toolchain
+        run: blood --version | grep -E '^blood 0\.0\.28 '
+      - name: Check, test, lint
+        run: blood check && blood test && blood lint
+      - name: Build and smoke test
+        run: |
+          blood build -o "$RUNNER_TEMP/blood-demo"
+          "$RUNNER_TEMP/blood-demo"
+      - name: Record and replay an allowlisted session
+        run: |
+          python3 -m unittest discover -v
+          python3 harness.py run . --allow read --planner python3 examples/read_once.py > "$RUNNER_TEMP/trace-a.json"
+          python3 harness.py run . --allow read --planner python3 examples/read_once.py > "$RUNNER_TEMP/trace-b.json"
+          python3 harness.py verify "$RUNNER_TEMP/trace-a.json"
+          python3 harness.py replay "$RUNNER_TEMP/trace-a.json"
+          cmp "$RUNNER_TEMP/trace-a.json" "$RUNNER_TEMP/trace-b.json"
+      - name: Checkout reviewed trace gate
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: blood-programming-language/blood-verify-ci
+          ref: bce922a0c176360b52f8459fa9ca9a33a6c01cd1
+          path: _trace-gate
+          persist-credentials: false
+      - name: Gate behavioral parity and recorded permissions
+        run: python3 _trace-gate/trace_gate.py "$RUNNER_TEMP/trace-a.json" "$RUNNER_TEMP/trace-b.json" --allow read
