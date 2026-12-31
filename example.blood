@@ -1,0 +1,14 @@
+namespace blood_harness_contract
+
+/// Pure fuel budget contract; the Python runner is the implementation.
+pub fn within_budget(used: u64, cost: u64, limit: u64) -> bool {
+    used <= limit && cost <= limit - used
+}
+
+pub fn main() -> u8 {
+    if within_budget(40, 60, 100) && !within_budget(40, 61, 100) && !within_budget(101, 0, 100) { 0 } else { 1 }
+}
+
+test "example contract" {
+    assert within_budget(40, 60, 100) && !within_budget(40, 61, 100) && !within_budget(101, 0, 100)
+}
