@@ -61,3 +61,5 @@ python3 harness.py replay trace.json
 ```
 
 Replay returns recorded results without executing tools. Traces are hash-chained, not signed.
+
+The GitHub compiler-contract workflow also checks the two trace files using the pinned [blood-verify-ci trace gate](https://github.com/blood-programming-language/blood-verify-ci/blob/bce922a0c176360b52f8459fa9ca9a33a6c01cd1/trace_gate.py). This validates recorded permissions and exact parity, not static effect analysis.
