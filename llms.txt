@@ -1,0 +1,12 @@
+# blood-harness
+
+> Local policy-controlled AI agent runner and audit traces. Independent community local candidate, not released.
+
+## Reference
+- [README](README.md)
+- [Implementation](agent.py)
+- [Agent skill](skills/blood-harness/SKILL.md)
+- [Security](SECURITY.md)
+
+## Scope
+Python reference, trusted toolchain only; optional model endpoint, not OS isolation.
